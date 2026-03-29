@@ -1,0 +1,46 @@
+# NEMESIS Lite+ — Docker Compose
+# Honeypot container definitions
+
+version: "3.9"
+
+services:
+  # ── Cowrie SSH/Telnet Honeypot ──────────────────────────────────────────
+  cowrie:
+    image: cowrie/cowrie:latest
+    container_name: nemesis-cowrie
+    restart: unless-stopped
+    ports:
+      - "2222:2222"     # SSH honeypot
+      - "2223:2223"     # Telnet honeypot
+    volumes:
+      - cowrie_data:/cowrie/var
+      - ./cowrie/cowrie.cfg:/cowrie/cowrie-git/etc/cowrie.cfg:ro
+    environment:
+      - COWRIE_TELNET_ENABLED=yes
+    networks:
+      - nemesis_net
+
+  # ── Dionaea Malware Honeypot ────────────────────────────────────────────
+  dionaea:
+    image: dinotools/dionaea:latest
+    container_name: nemesis-dionaea
+    restart: unless-stopped
+    ports:
+      - "21:21"         # FTP
+      - "8080:80"       # HTTP
+      - "4443:443"      # HTTPS
+      - "445:445"       # SMB
+      - "1433:1433"     # MSSQL
+      - "3306:3306"     # MySQL
+    volumes:
+      - dionaea_data:/opt/dionaea/var
+    networks:
+      - nemesis_net
+
+volumes:
+  cowrie_data:
+  dionaea_data:
+
+networks:
+  nemesis_net:
+    driver: bridge
